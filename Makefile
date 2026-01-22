@@ -5,20 +5,23 @@
 PORT ?= 5173
 PREVIEW_PORT ?= 4173
 
-.PHONY: help install dev build preview clean lint test typecheck
+.PHONY: help install dev build preview clean lint test test-watch test-coverage typecheck
 
 # Default target
 help:
 	@echo "Algorithm Visualizer - Available Commands"
 	@echo "=========================================="
 	@echo ""
-	@echo "  make install    - Install dependencies"
-	@echo "  make dev        - Start development server (port $(PORT))"
-	@echo "  make build      - Build for production (with type check)"
-	@echo "  make preview    - Preview production build (port $(PREVIEW_PORT))"
-	@echo "  make typecheck  - Run TypeScript type checking"
-	@echo "  make clean      - Remove build artifacts and node_modules"
-	@echo "  make reinstall  - Clean and reinstall dependencies"
+	@echo "  make install       - Install dependencies"
+	@echo "  make dev           - Start development server (port $(PORT))"
+	@echo "  make build         - Build for production (with type check)"
+	@echo "  make preview       - Preview production build (port $(PREVIEW_PORT))"
+	@echo "  make typecheck     - Run TypeScript type checking"
+	@echo "  make test          - Run tests once"
+	@echo "  make test-watch    - Run tests in watch mode"
+	@echo "  make test-coverage - Run tests with coverage"
+	@echo "  make clean         - Remove build artifacts and node_modules"
+	@echo "  make reinstall     - Clean and reinstall dependencies"
 	@echo ""
 	@echo "Custom port examples:"
 	@echo "  make dev PORT=8080"
@@ -61,6 +64,21 @@ reinstall: clean install
 typecheck:
 	@echo "🔍 Running TypeScript type check..."
 	npm run typecheck
+
+# Run tests once
+test:
+	@echo "🧪 Running tests..."
+	npm run test
+
+# Run tests in watch mode
+test-watch:
+	@echo "🧪 Running tests in watch mode..."
+	npm run test:watch
+
+# Run tests with coverage
+test-coverage:
+	@echo "🧪 Running tests with coverage..."
+	npm run test:coverage
 
 # Build and analyze bundle size
 analyze: build

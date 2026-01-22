@@ -37,6 +37,16 @@ class VisualizerRegistry {
   }
 
   /**
+   * Create a new isolated registry (for testing)
+   */
+  static createNew(): VisualizerRegistry {
+    // Bypass private constructor for testing
+    const registry = Object.create(VisualizerRegistry.prototype);
+    registry.visualizers = new Map();
+    return registry;
+  }
+
+  /**
    * Register a visualizer
    */
   register<TState, TStep extends BaseStep, TStats extends BaseStats, TConfig>(
