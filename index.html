@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijkstra's Algorithm Visualizer</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Dijkstra's Algorithm Visualizer</h1>
+            <p class="subtitle">Watch the shortest path unfold in real-time</p>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <label class="dropdown-label">Algorithm:</label>
+                <select id="algorithmSelect" class="algorithm-dropdown">
+                    <optgroup label="Single Source">
+                        <option value="dijkstra">Dijkstra's Algorithm</option>
+                        <option value="astar">A* (A-Star)</option>
+                        <option value="bfs">BFS (Unweighted)</option>
+                        <option value="bidirectional">Bidirectional Dijkstra</option>
+                        <option value="greedy">Greedy Best-First</option>
+                        <option value="fastDijkstra">Fast Dijkstra (Optimized)</option>
+                    </optgroup>
+                    <optgroup label="Multi-Source">
+                        <option value="multiSourceBFS">Multi-Source BFS</option>
+                        <option value="boundedMultiSource">Bounded Multi-Source Dijkstra</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <button id="startBtn" class="btn btn-primary">
+                    <span class="btn-icon">▶</span> Start
+                </button>
+                <button id="resetBtn" class="btn btn-secondary">
+                    <span class="btn-icon">↺</span> Reset
+                </button>
+                <button id="randomizeBtn" class="btn btn-accent">
+                    <span class="btn-icon">🎲</span> Randomize Points
+                </button>
+            </div>
+            
+            <div class="control-group">
+                <label class="speed-label">
+                    Speed: <span id="speedValue">Medium</span>
+                </label>
+                <input type="range" id="speedSlider" min="1" max="100" value="50" class="speed-slider">
+            </div>
+            
+            <div class="control-group">
+                <label class="speed-label">
+                    Density: <span id="densityValue">30%</span>
+                </label>
+                <input type="range" id="densitySlider" min="0" max="60" value="30" class="speed-slider density-slider">
+                <button id="regenerateBtn" class="btn btn-small">
+                    <span class="btn-icon">🔄</span> Regenerate
+                </button>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color start"></div>
+                <span>Start Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color end"></div>
+                <span>End Node</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color source"></div>
+                <span>Extra Source</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color wall"></div>
+                <span>Wall/Obstacle</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color visited"></div>
+                <span>Visited</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color path"></div>
+                <span>Shortest Path</span>
+            </div>
+        </div>
+
+        <div class="grid-container">
+            <div id="grid" class="grid"></div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="nodesVisited">0</div>
+                <div class="stat-label">Nodes Visited</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="pathLength">0</div>
+                <div class="stat-label">Path Length</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="status">Ready</div>
+                <div class="stat-label">Status</div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h3>Algorithm Comparison</h3>
+            <div class="algorithm-info-grid">
+                <div class="algo-card">
+                    <div class="algo-name">Dijkstra</div>
+                    <div class="algo-complexity">O((V+E) log V)</div>
+                    <div class="algo-desc">Classic algorithm. Explores all directions equally. Always optimal.</div>
+                </div>
+                <div class="algo-card">
+                    <div class="algo-name">A* (A-Star)</div>
+                    <div class="algo-complexity">O((V+E) log V)</div>
+                    <div class="algo-desc">Uses heuristic to guide search toward goal. Faster in practice.</div>
+                </div>
+                <div class="algo-card">
+                    <div class="algo-name">BFS</div>
+                    <div class="algo-complexity">O(V + E)</div>
+                    <div class="algo-desc">Simplest approach. Optimal for unweighted graphs like grids.</div>
+                </div>
+                <div class="algo-card">
+                    <div class="algo-name">Bidirectional</div>
+                    <div class="algo-complexity">O((V+E) log V)</div>
+                    <div class="algo-desc">Searches from both ends. Often visits ~50% fewer nodes.</div>
+                </div>
+                <div class="algo-card">
+                    <div class="algo-name">Greedy Best-First</div>
+                    <div class="algo-complexity">O((V+E) log V)</div>
+                    <div class="algo-desc">Only uses heuristic. Very fast but may not find optimal path!</div>
+                </div>
+                <div class="algo-card highlight">
+                    <div class="algo-name">Fast Dijkstra</div>
+                    <div class="algo-complexity">O(V + E) *</div>
+                    <div class="algo-desc">Bucket/Delta-stepping. Near-linear time for unit weights.</div>
+                </div>
+                <div class="algo-card multi-source">
+                    <div class="algo-name">Multi-Source BFS</div>
+                    <div class="algo-complexity">O(V + E)</div>
+                    <div class="algo-desc">Multiple start points race to target. Shows Voronoi-like regions.</div>
+                </div>
+                <div class="algo-card multi-source">
+                    <div class="algo-name">Bounded Multi-Source</div>
+                    <div class="algo-complexity">O(V + E) bounded</div>
+                    <div class="algo-desc">Distance-limited search from multiple sources. "Reachable in K steps" queries.</div>
+                </div>
+            </div>
+            
+            <h3 style="margin-top: 1.5rem;">Density Control</h3>
+            <div class="info-content">
+                <p><strong>0%</strong> Base obstacles only - easier pathfinding</p>
+                <p><strong>30%</strong> Moderate walls - balanced challenge</p>
+                <p><strong>60%</strong> Dense maze - complex paths (guaranteed reachable)</p>
+                <p><strong>Tip:</strong> Compare algorithm performance on the same maze!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/priorityQueue.js"></script>
+    <script src="js/grid.js"></script>
+    <script src="js/algorithms.js"></script>
+    <script src="js/visualizer.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
