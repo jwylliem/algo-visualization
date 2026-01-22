@@ -20,6 +20,7 @@ export { BFSAlgorithm } from './BFS';
 export { GreedyBestFirstAlgorithm } from './GreedyBestFirst';
 export { BidirectionalDijkstraAlgorithm } from './Bidirectional';
 export { FastDijkstraAlgorithm } from './FastDijkstra';
+export { MultiSourceDijkstraAlgorithm } from './MultiSourceDijkstra';
 
 import { DijkstraAlgorithm } from './Dijkstra';
 import { AStarAlgorithm } from './AStar';
@@ -27,6 +28,7 @@ import { BFSAlgorithm } from './BFS';
 import { GreedyBestFirstAlgorithm } from './GreedyBestFirst';
 import { BidirectionalDijkstraAlgorithm } from './Bidirectional';
 import { FastDijkstraAlgorithm } from './FastDijkstra';
+import { MultiSourceDijkstraAlgorithm } from './MultiSourceDijkstra';
 import type { PathfindingState, PathfindingStep, PathfindingStats } from './types';
 import type { IAlgorithm } from '../../core/Algorithm';
 import type { AlgorithmMetadata } from '../../core/types';
@@ -66,6 +68,10 @@ export const PATHFINDING_ALGORITHMS: Record<string, {
   fastDijkstra: {
     metadata: new FastDijkstraAlgorithm().metadata,
     factory: () => new FastDijkstraAlgorithm()
+  },
+  multiSourceDijkstra: {
+    metadata: new MultiSourceDijkstraAlgorithm().metadata,
+    factory: () => new MultiSourceDijkstraAlgorithm()
   }
 };
 
