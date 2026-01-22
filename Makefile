@@ -5,7 +5,7 @@
 PORT ?= 5173
 PREVIEW_PORT ?= 4173
 
-.PHONY: help install dev build preview clean lint test
+.PHONY: help install dev build preview clean lint test typecheck
 
 # Default target
 help:
@@ -14,8 +14,9 @@ help:
 	@echo ""
 	@echo "  make install    - Install dependencies"
 	@echo "  make dev        - Start development server (port $(PORT))"
-	@echo "  make build      - Build for production"
+	@echo "  make build      - Build for production (with type check)"
 	@echo "  make preview    - Preview production build (port $(PREVIEW_PORT))"
+	@echo "  make typecheck  - Run TypeScript type checking"
 	@echo "  make clean      - Remove build artifacts and node_modules"
 	@echo "  make reinstall  - Clean and reinstall dependencies"
 	@echo ""
@@ -55,6 +56,11 @@ clean:
 # Reinstall dependencies
 reinstall: clean install
 	@echo "✅ Reinstall complete"
+
+# TypeScript type checking
+typecheck:
+	@echo "🔍 Running TypeScript type check..."
+	npm run typecheck
 
 # Build and analyze bundle size
 analyze: build

@@ -1,12 +1,18 @@
+/**
+ * Application Entry Point
+ */
+
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import { VisualizerProvider } from './context/VisualizerContext';
 import './styles/index.css';
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+// Register visualizers (done automatically via import in context)
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <VisualizerProvider>
+    <VisualizerProvider defaultVisualizerId="grid">
       <App />
     </VisualizerProvider>
   </React.StrictMode>

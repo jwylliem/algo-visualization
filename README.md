@@ -1,75 +1,110 @@
 # Algorithm Visualizer
 
-A React-based web application for visualizing graph traversal and pathfinding algorithms in real-time.
+A **React + TypeScript** web application with a **plugin-based architecture** for visualizing algorithms in real-time.
 
 ## Features
 
-- **Multiple Algorithms**: Visualize various pathfinding algorithms including:
-  - Dijkstra's Algorithm
-  - A* (A-Star)
-  - BFS (Breadth-First Search)
-  - Bidirectional Dijkstra
-  - Greedy Best-First Search
-  - Fast Dijkstra (Bucket-based)
-  - Multi-Source BFS
-  - Bounded Multi-Source Dijkstra
-
+- **Plugin Architecture**: Easily add new visualizers and algorithms without modifying core code
+- **Multiple Algorithms**: Dijkstra, A*, BFS, Bidirectional, Greedy Best-First, Fast Dijkstra
 - **Interactive Grid**: Click to add/remove walls and obstacles
 - **Customizable Settings**: Adjust visualization speed and obstacle density
-- **Random Generation**: Randomize start/end points and regenerate mazes
+- **Type-Safe**: Full TypeScript with strict mode enabled
 
 ## Project Structure
 
 ```
 algo-visualization/
-├── index.html              # Entry HTML file
-├── package.json            # Project dependencies
-├── vite.config.js          # Vite configuration
+├── index.html                  # Entry HTML file
+├── package.json                # Project dependencies & scripts
+├── tsconfig.json               # TypeScript configuration
+├── vite.config.ts              # Vite configuration
+├── Makefile                    # Development commands
 ├── src/
-│   ├── main.jsx            # Application entry point
-│   ├── App.jsx             # Root component
-│   ├── components/         # React components
-│   │   ├── index.js        # Component exports
-│   │   ├── Header.jsx      # App header
-│   │   ├── Controls.jsx    # Control panel (buttons, sliders)
-│   │   ├── Legend.jsx      # Color legend
-│   │   ├── Grid.jsx        # Main visualization grid
-│   │   ├── Node.jsx        # Individual grid node
-│   │   ├── Stats.jsx       # Statistics display
-│   │   ├── InfoPanel.jsx   # Algorithm information panel
-│   │   └── AlgoCard.jsx    # Algorithm info card
-│   ├── context/            # React context for state management
-│   │   └── VisualizerContext.jsx
-│   ├── hooks/              # Custom React hooks
-│   │   └── index.js        # Hook exports (extensible)
-│   ├── utils/              # Utility functions
-│   │   ├── index.js        # Utility exports
-│   │   ├── algorithms.js   # Algorithm implementations
-│   │   ├── gridUtils.js    # Grid manipulation utilities
-│   │   └── priorityQueue.js # Priority queue data structure
-│   └── styles/             # CSS styles
-│       └── index.css       # Global styles
-└── public/                 # Static assets
+│   ├── main.tsx                # Application entry point
+│   ├── App.tsx                 # Root component
+│   │
+│   ├── core/                   # Core framework (don't modify)
+│   │   ├── types.ts            # Base types (BaseStep, BaseStats, etc.)
+│   │   ├── Algorithm.ts        # Algorithm interface & base class
+│   │   ├── Visualizer.ts       # Visualizer interface
+│   │   ├── Registry.ts         # Plugin registry
+│   │   └── index.ts            # Core exports
+│   │
+│   ├── algorithms/             # Algorithm implementations
+│   │   ├── index.ts            # Algorithm exports
+│   │   └── pathfinding/        # Pathfinding algorithms
+│   │       ├── types.ts        # Pathfinding-specific types
+│   │       ├── utils.ts        # Shared utilities
+│   │       ├── BasePathfindingAlgorithm.ts
+│   │       ├── Dijkstra.ts
+│   │       ├── AStar.ts
+│   │       ├── BFS.ts
+│   │       ├── GreedyBestFirst.ts
+│   │       ├── Bidirectional.ts
+│   │       ├── FastDijkstra.ts
+│   │       └── index.ts
+│   │
+│   ├── visualizers/            # Visualizer implementations
+│   │   ├── index.ts            # Auto-registers visualizers
+│   │   └── grid/               # Grid visualizer
+│   │       ├── types.ts        # Grid-specific types
+│   │       ├── gridUtils.ts    # Grid utilities
+│   │       ├── GridVisualizer.ts
+│   │       ├── components/     # Grid-specific components
+│   │       │   ├── GridDisplay.tsx
+│   │       │   ├── GridNode.tsx
+│   │       │   ├── GridControls.tsx
+│   │       │   ├── GridStats.tsx
+│   │       │   ├── GridInfo.tsx
+│   │       │   └── GridLegend.tsx
+│   │       └── index.ts
+│   │
+│   ├── context/                # React context
+│   │   └── VisualizerContext.tsx
+│   │
+│   └── styles/
+│       └── index.css
 ```
 
 ## Architecture
 
-### State Management
-The application uses React Context (`VisualizerContext`) with `useReducer` for state management. This provides:
-- Centralized state for grid, algorithm selection, visualization status
-- Clean action-based updates
-- Easy access to state throughout component tree
+### Plugin System
 
-### Component Design
-- **Presentational Components**: Header, Legend, Stats, AlgoCard - focused on display
-- **Container Components**: Grid, Controls, InfoPanel - interact with context
-- **Optimized Rendering**: Node component uses `React.memo` for performance
+The application uses a **plugin-based architecture** with two main extension points:
 
-### Algorithm Implementation
-Algorithms are implemented as generator functions, allowing:
-- Step-by-step execution for visualization
-- Pause/resume capability
-- Easy addition of new algorithms
+1. **Algorithms**: Implement `IAlgorithm<TState, TStep, TStats>` interface
+2. **Visualizers**: Implement `IVisualizer<TState, TStep, TStats, TConfig>` interface
+
+### Core Interfaces
+
+```typescript
+// Algorithm interface
+interface IAlgorithm<TState, TStep, TStats> {
+  id: string;
+  metadata: AlgorithmMetadata;
+  initialize(state: TState): void;
+  run(): Generator<TStep, void, unknown>;
+  getStats(): TStats;
+}
+
+// Visualizer interface
+interface IVisualizer<TState, TStep, TStats, TConfig> {
+  id: string;
+  metadata: VisualizerMetadata;
+  createInitialState(config: TConfig): TState;
+  processStep(state: TState, step: TStep): TState;
+  Component: React.ComponentType<...>;
+  ControlsComponent: React.ComponentType<...>;
+  // ... more
+}
+```
+
+### Data Flow
+
+```
+User Action → Context → Algorithm.run() → Generator yields Steps → 
+Visualizer.processStep() → State Update → Component Re-render
+```
 
 ## Getting Started
 
@@ -85,8 +120,9 @@ Using **Makefile** (recommended):
 ```bash
 make install    # Install dependencies
 make dev        # Start development server
-make build      # Build for production
+make build      # Build for production (with type check)
 make preview    # Preview production build
+make typecheck  # Run TypeScript type checking
 make clean      # Remove build artifacts and node_modules
 make reinstall  # Clean and reinstall dependencies
 make analyze    # Build and show bundle sizes
@@ -95,53 +131,103 @@ make analyze    # Build and show bundle sizes
 Using **npm** directly:
 
 ```bash
-npm install     # Install dependencies
-npm run dev     # Start development server
-npm run build   # Build for production
-npm run preview # Preview production build
+npm install       # Install dependencies
+npm run dev       # Start development server
+npm run build     # Type check and build for production
+npm run preview   # Preview production build
+npm run typecheck # Run TypeScript type checking only
 ```
 
 ## Extending the Project
 
-### Adding a New Algorithm
+### Adding a New Pathfinding Algorithm
 
-1. Create the algorithm class in `src/utils/algorithms.js`:
+1. Create a new file in `src/algorithms/pathfinding/`:
 
-```javascript
-class NewAlgorithm extends PathfindingAlgorithm {
-  *runGenerator() {
-    // Your algorithm implementation using yield for steps
+```typescript
+// src/algorithms/pathfinding/MyAlgorithm.ts
+import { BasePathfindingAlgorithm } from './BasePathfindingAlgorithm';
+import type { AlgorithmMetadata } from '../../core/types';
+import type { PathfindingStep } from './types';
+
+export class MyAlgorithm extends BasePathfindingAlgorithm {
+  readonly id = 'myAlgorithm';
+  readonly metadata: AlgorithmMetadata = {
+    id: 'myAlgorithm',
+    name: 'My Algorithm',
+    description: 'Description here',
+    complexity: 'O(n)',
+    category: 'pathfinding'
+  };
+
+  *run(): Generator<PathfindingStep, void, unknown> {
+    // Initialize
+    yield { type: 'init', message: 'Starting...' };
+    
+    // Your algorithm logic with yields
     yield { type: 'visiting', node: currentNode };
     yield { type: 'visited', node: currentNode, count: this.visitedNodesInOrder.length };
-    // ...
+    
+    // Finalize
+    yield* this.finalizePath();
   }
 }
 ```
 
-2. Register it in the `ALGORITHMS` object:
+2. Register in `src/algorithms/pathfinding/index.ts`:
 
-```javascript
-export const ALGORITHMS = {
-  // ...existing algorithms
-  newAlgo: {
-    name: 'New Algorithm',
-    description: 'Description here',
-    complexity: 'O(n)',
-    class: NewAlgorithm,
-    category: 'single' // or 'multi'
-  }
-};
+```typescript
+export { MyAlgorithm } from './MyAlgorithm';
+
+// Add to PATHFINDING_ALGORITHMS
+myAlgorithm: {
+  metadata: new MyAlgorithm().metadata,
+  factory: () => new MyAlgorithm()
+}
 ```
 
-### Adding Custom Hooks
+### Adding a New Visualizer Type
 
-Create hooks in `src/hooks/` for reusable logic:
+1. Create a new directory in `src/visualizers/`:
 
-```javascript
-// src/hooks/useGridInteraction.js
-export const useGridInteraction = (grid) => {
-  // Hook implementation
-};
+```
+src/visualizers/sorting/
+├── types.ts           # Define SortingState, SortingStep, etc.
+├── SortingVisualizer.ts
+├── components/
+│   ├── SortingDisplay.tsx
+│   ├── SortingControls.tsx
+│   └── index.ts
+└── index.ts
+```
+
+2. Implement the `IVisualizer` interface:
+
+```typescript
+// src/visualizers/sorting/SortingVisualizer.ts
+import type { IVisualizer } from '../../core/Visualizer';
+
+export class SortingVisualizer implements IVisualizer<
+  SortingState, SortingStep, SortingStats, SortingConfig
+> {
+  readonly id = 'sorting';
+  readonly metadata = { ... };
+  
+  createInitialState(config: SortingConfig): SortingState { ... }
+  processStep(state: SortingState, step: SortingStep): SortingState { ... }
+  // ... implement all interface methods
+}
+```
+
+3. Register in `src/visualizers/index.ts`:
+
+```typescript
+import { sortingVisualizer } from './sorting';
+
+export function registerVisualizers(): void {
+  registry.register(gridVisualizer);
+  registry.register(sortingVisualizer);  // Add new visualizer
+}
 ```
 
 ### Styling
@@ -151,9 +237,41 @@ Modify `src/styles/index.css` to customize the appearance.
 
 ## Technology Stack
 
-- **React 18**: UI library
-- **Vite**: Build tool and dev server
+- **React 18**: UI library with hooks and context
+- **TypeScript 5**: Type-safe JavaScript with strict mode
+- **Vite 5**: Fast build tool and dev server
 - **CSS Custom Properties**: Theming and styling
+
+## Key Design Patterns
+
+### Generator-based Algorithms
+Algorithms use JavaScript generators (`function*`) for step-by-step execution:
+- Yields control back to the visualizer after each step
+- Enables pause/resume and speed control
+- Memory efficient for large datasets
+
+### Plugin Registry
+Visualizers are registered at runtime:
+```typescript
+registry.register(myVisualizer);
+```
+
+### State Processing
+Each visualizer defines how to process algorithm steps:
+```typescript
+processStep(state: TState, step: TStep): TState {
+  // Transform state based on step type
+  return newState;
+}
+```
+
+## Extending the Framework
+
+| Extension Type | Location | Interface |
+|---------------|----------|-----------|
+| New Algorithm | `src/algorithms/<type>/` | `IAlgorithm` |
+| New Visualizer | `src/visualizers/<name>/` | `IVisualizer` |
+| Shared Utils | `src/algorithms/<type>/utils.ts` | - |
 
 ## License
 

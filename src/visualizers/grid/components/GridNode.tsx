@@ -1,6 +1,24 @@
+/**
+ * Grid Node Component
+ */
+
 import React, { memo } from 'react';
 
-const Node = memo(({
+interface GridNodeProps {
+  row: number;
+  col: number;
+  isStart: boolean;
+  isEnd: boolean;
+  isWall: boolean;
+  isVisited: boolean;
+  isPath: boolean;
+  isVisiting: boolean;
+  isSource: boolean;
+  onClick: (row: number, col: number) => void;
+  disabled: boolean;
+}
+
+const GridNode: React.FC<GridNodeProps> = memo(({
   row,
   col,
   isStart,
@@ -13,14 +31,13 @@ const Node = memo(({
   onClick,
   disabled
 }) => {
-  const handleClick = () => {
+  const handleClick = (): void => {
     if (!disabled && !isStart && !isEnd) {
       onClick(row, col);
     }
   };
 
-  // Determine class name based on state (order matters for priority)
-  const getClassName = () => {
+  const getClassName = (): string => {
     const classes = ['node'];
 
     if (isStart) {
@@ -52,6 +69,6 @@ const Node = memo(({
   );
 });
 
-Node.displayName = 'Node';
+GridNode.displayName = 'GridNode';
 
-export default Node;
+export default GridNode;

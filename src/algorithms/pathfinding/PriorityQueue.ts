@@ -1,35 +1,42 @@
 /**
  * Priority Queue implementation using a Min-Heap
- * Essential for efficient Dijkstra's algorithm (O(log n) operations)
  */
-export class PriorityQueue {
+
+interface HeapNode<T> {
+  element: T;
+  priority: number;
+}
+
+export class PriorityQueue<T> {
+  public heap: HeapNode<T>[];
+
   constructor() {
     this.heap = [];
   }
 
-  parent(i) {
+  private parent(i: number): number {
     return Math.floor((i - 1) / 2);
   }
 
-  leftChild(i) {
+  private leftChild(i: number): number {
     return 2 * i + 1;
   }
 
-  rightChild(i) {
+  private rightChild(i: number): number {
     return 2 * i + 2;
   }
 
-  swap(i, j) {
+  private swap(i: number, j: number): void {
     [this.heap[i], this.heap[j]] = [this.heap[j], this.heap[i]];
   }
 
-  enqueue(element, priority) {
-    const node = { element, priority };
+  enqueue(element: T, priority: number): void {
+    const node: HeapNode<T> = { element, priority };
     this.heap.push(node);
     this.bubbleUp(this.heap.length - 1);
   }
 
-  bubbleUp(index) {
+  private bubbleUp(index: number): void {
     while (index > 0) {
       const parentIdx = this.parent(index);
       if (this.heap[parentIdx].priority <= this.heap[index].priority) {
@@ -40,13 +47,13 @@ export class PriorityQueue {
     }
   }
 
-  dequeue() {
+  dequeue(): T | null {
     if (this.isEmpty()) return null;
 
     const min = this.heap[0];
     const last = this.heap.pop();
 
-    if (this.heap.length > 0) {
+    if (this.heap.length > 0 && last) {
       this.heap[0] = last;
       this.bubbleDown(0);
     }
@@ -54,7 +61,7 @@ export class PriorityQueue {
     return min.element;
   }
 
-  bubbleDown(index) {
+  private bubbleDown(index: number): void {
     const length = this.heap.length;
 
     while (true) {
@@ -77,17 +84,15 @@ export class PriorityQueue {
     }
   }
 
-  isEmpty() {
+  isEmpty(): boolean {
     return this.heap.length === 0;
   }
 
-  size() {
+  size(): number {
     return this.heap.length;
   }
 
-  clear() {
+  clear(): void {
     this.heap = [];
   }
 }
-
-export default PriorityQueue;

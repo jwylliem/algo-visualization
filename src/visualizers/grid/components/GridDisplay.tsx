@@ -1,22 +1,46 @@
+/**
+ * Grid Display Component
+ */
+
 import React, { useMemo } from 'react';
-import Node from './Node';
-import { useVisualizer } from '../context/VisualizerContext';
+import GridNode from './GridNode';
+import type { GridVisualizerState, PathfindingStep } from '../types';
 
-const Grid = () => {
-  const {
-    grid,
-    visitedNodes,
-    pathNodes,
-    visitingNode,
-    sourceNodes,
-    toggleWall,
-    isRunning
-  } = useVisualizer();
+interface GridDisplayProps {
+  state: GridVisualizerState;
+  currentStep: PathfindingStep | null;
+  isRunning: boolean;
+  onStateChange: (state: GridVisualizerState) => void;
+}
 
-  // Convert source nodes array to a Set for O(1) lookups
+const GridDisplay: React.FC<GridDisplayProps> = ({
+  state,
+  isRunning,
+  onStateChange
+}) => {
+  const { grid, visitedNodes, pathNodes, visitingNode, sourceNodes } = state;
+
   const sourceSet = useMemo(() => {
     return new Set(sourceNodes.map(s => `${s.row},${s.col}`));
   }, [sourceNodes]);
+
+  const handleToggleWall = (row: number, col: number): void => {
+    if (isRunning) return;
+    
+    const node = grid[row][col];
+    if (node.isStart || node.isEnd) return;
+
+    const newGrid = grid.map((rowArr, rIdx) =>
+      rowArr.map((n, cIdx) => {
+        if (rIdx === row && cIdx === col) {
+          return { ...n, isWall: !n.isWall };
+        }
+        return n;
+      })
+    );
+
+    onStateChange({ ...state, grid: newGrid });
+  };
 
   const cols = grid[0]?.length || 0;
 
@@ -35,7 +59,7 @@ const Grid = () => {
             const isSource = sourceSet.has(key) && !node.isStart;
 
             return (
-              <Node
+              <GridNode
                 key={key}
                 row={rowIdx}
                 col={colIdx}
@@ -46,7 +70,7 @@ const Grid = () => {
                 isPath={isPath}
                 isVisiting={isVisiting}
                 isSource={isSource}
-                onClick={toggleWall}
+                onClick={handleToggleWall}
                 disabled={isRunning}
               />
             );
@@ -57,4 +81,4 @@ const Grid = () => {
   );
 };
 
-export default Grid;
+export default GridDisplay;
